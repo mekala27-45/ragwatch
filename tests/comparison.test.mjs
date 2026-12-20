@@ -6,8 +6,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const source=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
-const escaped=source.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const read=file=>readFileSync(new URL('../docs/'+file,import.meta.url),'utf8');
+const escapeHTML=source=>source.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const escaped=escapeHTML(read('scenarios.html'));
+const lab=escapeHTML(read('index.html')
+  .replace('<link rel="stylesheet" href="lab.css">',()=>'<style>'+read('lab.css')+'</style>')
+  .replace(/<script defer src="(?:pairs|lab)\.js"><\/script>/g,'')
+  .replace('</body>',()=>'<script>'+read('pairs.js')+'\n'+read('lab.js')+'</script></body>'));
 function exercise() {
   const doc=document.querySelector('iframe').contentDocument;
   const get=id=>doc.getElementById(id);
@@ -27,6 +32,15 @@ function exercise() {
   doc.querySelector('[data-scenario="stable"]').click();
   check(get('statCases').textContent==='48' && doc.querySelectorAll('.case.hit').length===0,'clear marks');
   check(fits(),'horizontal overflow');
+  const app=document.querySelectorAll('iframe')[1].contentDocument;
+  const field=id=>app.getElementById(id);
+  check(field('verdict').textContent==='Watch','paired sample');
+  check(field('failed').textContent==='4 of 8 flagged','failure count');
+  check(app.documentElement.scrollWidth<=app.documentElement.clientWidth+1,'paired plot overflow');
+  app.querySelector('[data-pair="planted"]').click();
+  check(field('verdict').textContent==='Regression','planted pair');
+  app.querySelector('[data-pair="control"]').click();
+  check(field('verdict').textContent==='Stable','identical runs');
 }
 for(const width of [360,1360]) {
   test('standalone browser at '+width+'px',{skip:process.env.GITHUB_ACTIONS!=='true'},()=>{
@@ -34,7 +48,8 @@ for(const width of [360,1360]) {
     try {
       const page=join(dir,'exercise.html');
       writeFileSync(page,'<!doctype html><meta charset="utf-8"><output id="result">waiting</output>'+
-        '<iframe height="920" width="'+width+'" srcdoc="'+escaped+'"></iframe><script>'+
+        '<iframe height="920" width="'+width+'" srcdoc="'+escaped+'"></iframe>'+
+        '<iframe height="920" width="'+width+'" srcdoc="'+lab+'"></iframe><script>'+
         exercise.toString()+';window.onload=()=>{try{exercise();document.querySelector("output").textContent="passed"}'+
         'catch(e){document.querySelector("output").textContent=e.message}}</script>');
       const dom=execFileSync('google-chrome',['--headless','--disable-background-networking',

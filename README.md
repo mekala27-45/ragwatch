@@ -1,6 +1,17 @@
 # ragwatch
 
-Live demo: https://mekala27-45.github.io/ragwatch/
+[Paired evaluation lab](https://mekala27-45.github.io/ragwatch/) · [Fixed scenarios](https://mekala27-45.github.io/ragwatch/scenarios.html)
+
+In the lab, compare the sample runs and select a metric to see the paired
+interval. Change the minimum effect size to see when the verdict changes.
+Pick a failure type to inspect the affected cases. The sample comes from
+the two example JSON files. The planted regression and identical runs come
+from the Python evaluation fixtures. The separate fixed scenarios include
+illustrative numbers and show how a magnitude filter differs from the verdict.
+
+Run `PYTHONPATH=src python tools/build_demo.py` to regenerate the lab data.
+The test suite compares all 50 threshold settings for each of three pairs
+with the Python engine when Node.js is available.
 
 Retrieval augmented generation evaluation dashboard in Python with DuckDB.
 ragwatch ingests labeled evaluation runs, computes exact faithfulness,
