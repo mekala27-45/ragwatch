@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragwatch"
+version = "0.1.0"
+description = "Retrieval evaluation dashboard with exact metrics, DuckDB run history, regression checks, and failure clustering"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Ajay Mekala" }]
+dependencies = ["duckdb>=1.0"]
+
+[project.scripts]
+ragwatch = "ragwatch.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

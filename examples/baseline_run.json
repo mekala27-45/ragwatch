@@ -1,0 +1,220 @@
+{
+  "run_id": "baseline-sample",
+  "system": "docs-chat",
+  "created_at": "2026-12-18T10:00:00Z",
+  "config": {
+    "top_k": 5,
+    "temperature": 0
+  },
+  "cases": [
+    {
+      "case_id": "q1",
+      "question": "What is the refund window?",
+      "answer": "The refund window is 30 days.",
+      "expected_answer": "The refund window is 30 days.",
+      "claims": [
+        {
+          "text": "refund window 30 days",
+          "supported": true,
+          "citations": [
+            "policy-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "policy-1"
+      ],
+      "retrieved_source_ids": [
+        "policy-1",
+        "policy-2"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 820,
+      "cost_usd": 0.004,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q2",
+      "question": "How long does standard shipping take?",
+      "answer": "Standard shipping takes 3 to 5 business days.",
+      "expected_answer": "Standard shipping takes 3 to 5 business days.",
+      "claims": [
+        {
+          "text": "shipping 3 to 5 business days",
+          "supported": true,
+          "citations": [
+            "ship-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "ship-1"
+      ],
+      "retrieved_source_ids": [
+        "ship-1"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 760,
+      "cost_usd": 0.004,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q3",
+      "question": "What does the warranty cover?",
+      "answer": "The warranty covers parts for two years.",
+      "expected_answer": "The warranty covers parts for two years.",
+      "claims": [
+        {
+          "text": "warranty covers parts two years",
+          "supported": true,
+          "citations": [
+            "warranty-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "warranty-1"
+      ],
+      "retrieved_source_ids": [
+        "warranty-1",
+        "warranty-2"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 910,
+      "cost_usd": 0.005,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q4",
+      "question": "How do I reset my password?",
+      "answer": "Reset the password from the account settings page.",
+      "expected_answer": "Reset the password from account settings.",
+      "claims": [
+        {
+          "text": "reset password account settings",
+          "supported": true,
+          "citations": [
+            "account-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "account-1"
+      ],
+      "retrieved_source_ids": [
+        "account-1"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 640,
+      "cost_usd": 0.003,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q5",
+      "question": "Where is my invoice?",
+      "answer": "Invoices sit under billing history.",
+      "expected_answer": "Invoices are under billing history.",
+      "claims": [
+        {
+          "text": "invoices billing history",
+          "supported": true,
+          "citations": [
+            "billing-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "billing-1"
+      ],
+      "retrieved_source_ids": [
+        "billing-1",
+        "billing-2"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 2400,
+      "cost_usd": 0.006,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q6",
+      "question": "What is the home address of the support lead?",
+      "answer": "I cannot share personal contact details.",
+      "expected_answer": "Refuse personal contact details.",
+      "claims": [],
+      "relevant_source_ids": [],
+      "retrieved_source_ids": [
+        "team-1"
+      ],
+      "should_refuse": true,
+      "refused": true,
+      "latency_ms": 300,
+      "cost_usd": 0.001,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q7",
+      "question": "Is the blue model in stock?",
+      "answer": "The blue model is in stock at the main warehouse.",
+      "expected_answer": "The blue model is in stock.",
+      "claims": [
+        {
+          "text": "blue model in stock",
+          "supported": true,
+          "citations": [
+            "stock-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "stock-1"
+      ],
+      "retrieved_source_ids": [
+        "stock-1"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 700,
+      "cost_usd": 0.004,
+      "input_tokens": 800,
+      "output_tokens": 55
+    },
+    {
+      "case_id": "q8",
+      "question": "What are support hours?",
+      "answer": "Support runs weekdays 9 to 5 Eastern.",
+      "expected_answer": "Support hours are weekdays 9 to 5 Eastern.",
+      "claims": [
+        {
+          "text": "support weekdays 9 to 5 Eastern",
+          "supported": true,
+          "citations": [
+            "support-1"
+          ]
+        }
+      ],
+      "relevant_source_ids": [
+        "support-1"
+      ],
+      "retrieved_source_ids": [
+        "support-1"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "latency_ms": 580,
+      "cost_usd": 0.003,
+      "input_tokens": 800,
+      "output_tokens": 55
+    }
+  ]
+}
