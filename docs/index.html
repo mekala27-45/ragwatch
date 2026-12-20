@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ragwatch live demo</title>
+<title>Ragwatch | Retrieval comparison</title>
 <meta name="description" content="Retrieval evaluation dashboard with exact metrics, paired regression verdicts, and failure clusters.">
 <style>
 :root{
@@ -97,51 +97,90 @@ footer a:hover{text-decoration:underline}
   *,*::before,*::after{animation:none!important;transition:none!important}
   html{scroll-behavior:auto}
 }
+
+:root{--ink:#20221c;--paper:#f3f3ee;--muted:#575e52;--card:#fff;--line:#d9dcd0;--violet:#263e37;--cyan:#52408b;--fuchsia:#6746ab;--radius:0;--shadow:none}
+body{overflow-wrap:anywhere}
+.rail{background:#282638;color:#fff;padding:20px 4vw;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.rail h1{font:800 27px/1 system-ui;margin:0;letter-spacing:-1px}
+.rail>span{font:13px Consolas,monospace;color:#dbd7ea}
+.rail .presets{margin:0 0 0 auto;gap:0;border:1px solid #777487}
+.rail button{border:0;border-radius:0;box-shadow:none;background:transparent;color:#fff;font-size:14px;padding:12px}
+.rail button[aria-pressed=true]{background:#ffd964;color:#2c2738;box-shadow:none}
+main{max-width:1440px;margin:auto;padding:22px 3vw 44px}
+.casebook{display:grid;grid-template-columns:1.3fr 1fr;align-items:stretch;margin-bottom:18px;background:white;border:1px solid var(--line)}
+.casebook .verdict{border:0;border-radius:0;margin:0;height:100%;padding:20px}
+.casebook .verdict .pill{border-radius:0;font:700 15px Consolas,monospace}
+.casebook .stats{margin:0;max-width:none;gap:0;grid-template-columns:repeat(2,1fr)}
+.casebook .stat{padding:10px 16px;box-shadow:none;border-bottom:1px solid var(--line);border-left:1px solid var(--line);border-radius:0}
+.casebook .stat b{font:600 22px Consolas,monospace;color:#302c45;-webkit-text-fill-color:initial;background:none}
+main .grid{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+main .card{min-width:0;border-radius:0;box-shadow:none;transform:none;padding:24px}
+main .card:hover,.casebook .stat:hover{transform:none;box-shadow:none}
+main h2{font-family:system-ui,sans-serif}
+.metric{padding:8px 10px;margin:7px 0;border-left:4px solid #ecebf2}
+.metric.above{background:#fff9df;border-color:#d69907}
+.metric .row{flex-wrap:wrap}
+.metric .track,.track .bar{border-radius:0}
+.track .bar.base,.legend .b{background:#c9c5d9}
+.track .bar.cand,.legend .c{background:#584198}
+.threshold{padding:15px 0;border-top:1px solid var(--line);margin-top:15px}
+.threshold label{font-weight:700}
+.threshold input{display:block;width:100%;accent-color:#59409d;margin:13px 0}
+.threshold p{font-size:14px;margin:5px 0;color:var(--muted)}
+.clusters .cluster{border-radius:0;border:1px solid var(--line);gap:10px;padding:15px 10px}
+.cluster .meta{min-width:0;flex:1}
+.cluster .count{border-radius:0;font-family:Consolas,monospace}
+.clusters .cluster.linked{outline:2px solid #6545b5;background:#eee9ff;color:#302451}
+.cases .case{font-family:Consolas,monospace;padding:9px;min-width:44px;border-radius:0;box-shadow:none}
+#clusterNote{font-family:Consolas,monospace;line-height:1.5}
+@media(max-width:920px){.casebook, main .grid{grid-template-columns:100%}.rail .presets{margin:0}.rail{gap:12px}.rail button{flex:1;min-width:84px;padding:10px 6px;font-size:13px;white-space:normal}.casebook .stat{min-width:0}main .card{padding:16px}.cluster .share{display:none}.how{grid-template-columns:1fr}.metric .vals{font-size:13px}}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <span class="eyebrow">Live demo</span>
-    <h1>ragwatch</h1>
-    <p class="lede">Know whether a retrieval change helped, hurt, or is still too noisy to call. Exact metrics, paired verdicts, and failure clusters you can rebuild by hand.</p>
-    <div class="badges"><span>Python with DuckDB</span><span>Exact ratios, no re-judging</span><span>Paired regression test</span><span>Failure clusters</span></div>
-  </div>
-</header>
+<header class="rail"><h1>Ragwatch</h1><span>Retrieval evaluation</span>      <div class="presets" role="group" aria-label="Scenarios">
+        <button type="button" data-scenario="watch" aria-pressed="true">Sample pair, 8 cases</button>
+        <button type="button" data-scenario="regression" aria-pressed="false">Planted regression, 48 cases</button>
+        <button type="button" data-scenario="stable" aria-pressed="false">Stable pair, 48 cases</button>
+      </div></header>
 <main>
-  <section class="stats" aria-label="Headline numbers">
+<div class="casebook">
+  <div class="ruling">      <div class="verdict watch" id="verdict" aria-live="polite">
+        <span class="pill" id="verdictPill">Watch</span>
+        <p id="verdictText"></p>
+      </div></div>
+    <section class="stats" aria-label="Headline numbers">
     <div class="stat"><b id="statCases">8</b><small>paired cases compared</small></div>
     <div class="stat"><b id="statFaith">0.750</b><small>candidate faithfulness</small></div>
     <div class="stat"><b id="statFail">4 of 8</b><small>candidate cases failing</small></div>
     <div class="stat"><b id="statP95">900 ms</b><small>candidate latency p95</small></div>
   </section>
-  <div class="grid">
-    <section class="card wide" aria-labelledby="compareH">
+</div>
+<div class="grid">
+    <section class="card" aria-labelledby="compareH">
       <h2 id="compareH">Baseline against candidate</h2>
-      <p class="sub">Pick a scenario. The first is the bundled sample pair from the repository. The other two show how the verdict changes with more evidence.</p>
-      <div class="presets" role="group" aria-label="Scenarios">
-        <button type="button" data-scenario="watch" aria-pressed="true">Sample pair, 8 cases</button>
-        <button type="button" data-scenario="regression" aria-pressed="false">Planted regression, 48 cases</button>
-        <button type="button" data-scenario="stable" aria-pressed="false">Stable pair, 48 cases</button>
-      </div>
-      <div class="verdict watch" id="verdict" aria-live="polite">
-        <span class="pill" id="verdictPill">Watch</span>
-        <p id="verdictText"></p>
-      </div>
+      <p class="sub">The 8-case pair comes from the repository. Both 48-case scenarios use illustrative values.</p>
+
+
       <div id="metrics"></div>
+      <section class="threshold">
+        <label for="tolerance">Flag drops greater than <output id="cut">0.020</output></label>
+        <input id="tolerance" type="range" min="0" max="300" step="5" value="20">
+        <strong id="exceeds" role="status"></strong>
+        <p>This slider filters by magnitude only. The recorded verdict also requires paired evidence and stays fixed.</p>
+      </section>
       <div class="legend"><span><i class="b"></i>Baseline</span><span><i class="c"></i>Candidate</span><span>Delta shown against baseline</span></div>
     </section>
     <section class="card" aria-labelledby="clusterH">
       <h2 id="clusterH">Failure clusters</h2>
-      <p class="sub">Select a cluster to highlight the cases carrying that label. One case can carry several labels.</p>
+      <p class="sub">Select a failure to find its examples, or select a case ID to see every listed failure for that example.</p>
       <div class="clusters" id="clusters"></div>
       <div class="cases" id="cases" aria-label="Candidate cases"></div>
       <p class="note" id="clusterNote"></p>
     </section>
-    <section class="card" aria-labelledby="whyH">
+    <section class="card wide" aria-labelledby="whyH">
       <h2 id="whyH">Why the verdict is careful</h2>
       <p class="sub">A metric counts as a regression only when two tests agree.</p>
-      <div class="how" style="grid-template-columns:1fr">
+      <div class="how" >
         <div class="step"><b class="num">1</b><h3>Delta clears the threshold</h3><p>The summary drop must pass 0.02, so tiny wobble never pages anyone.</p></div>
         <div class="step"><b class="num">2</b><h3>Paired interval excludes zero</h3><p>The 95 percent interval for the per case difference must sit fully below zero. Eight cases rarely manage that, so the sample pair lands on watch.</p></div>
         <div class="step"><b class="num">3</b><h3>Numbers stay reproducible</h3><p>Every metric is a plain ratio of stored counts. Stored rows keep metric components and a question hash, never raw text.</p></div>
@@ -215,6 +254,19 @@ var SCENARIOS = {
 };
 var current = "watch";
 function fmt(n){ return n.toFixed(3); }
+function threshold(){
+  var cut = Number(document.getElementById("tolerance").value);
+  var rows = SCENARIOS[current].metrics;
+  var hits = 0;
+  document.getElementById("cut").textContent = (cut / 1000).toFixed(3);
+  document.querySelectorAll(".metric").forEach(function(node,i){
+    var exceeds = Math.round((rows[i][1]-rows[i][2])*1000)>cut;
+    node.classList.toggle("above",exceeds);
+    if (exceeds) hits++;
+  });
+  document.getElementById("exceeds").textContent = hits+" of "+rows.length+" metrics exceed the selected drop";
+}
+document.getElementById("tolerance").addEventListener("input",threshold);
 function render(name){
   current = name;
   var s = SCENARIOS[name];
@@ -262,12 +314,31 @@ function render(name){
     b.addEventListener("click", function(){ selectCluster(i); });
     c.appendChild(b);
     var fill = b.querySelector(".share i");
-    requestAnimationFrame(function(){ fill.style.width = Math.min(100, cl[1] / s.cases * 100 * 2.2) + "%"; });
+    requestAnimationFrame(function(){ fill.style.width = Math.min(100, cl[1] / s.cases * 100) + "%"; });
   });
   var cases = document.getElementById("cases");
   cases.innerHTML = "";
+  threshold();
   s.caseIds.forEach(function(id){
-    var span = document.createElement("span");
+    var span = document.createElement("button");
+    span.type = "button";
+    span.setAttribute("aria-pressed","false");
+    span.addEventListener("click",function(){
+      var active = span.getAttribute("aria-pressed")!=="true";
+      var labels = [];
+      document.querySelectorAll(".cluster").forEach(function(el,i){
+        var hit = active && s.clusters[i][2].includes(id);
+        if(hit) labels.push(s.clusters[i][0]);
+        el.setAttribute("aria-pressed","false");
+        el.classList.toggle("linked",hit);
+      });
+      document.querySelectorAll(".case").forEach(function(b){
+        b.className = "case"+(active && b===span?" hit":"");
+        b.setAttribute("aria-pressed",String(active && b===span));
+      });
+      document.getElementById("clusterNote").textContent = !active ? "Select an example or cluster." :
+        id+" · "+(labels.length ? labels.join(" + ") : "No labels listed for this example.");
+    });
     span.className = "case";
     span.dataset.case = id;
     span.textContent = id;
@@ -280,10 +351,11 @@ function selectCluster(i){
   var s = SCENARIOS[current];
   var buttons = document.querySelectorAll(".cluster");
   var already = buttons[i].getAttribute("aria-pressed") === "true";
-  buttons.forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+  buttons.forEach(function(b){ b.classList.remove("linked"); b.setAttribute("aria-pressed", "false"); });
   var hits = already ? [] : s.clusters[i][2];
   if (!already) buttons[i].setAttribute("aria-pressed", "true");
   document.querySelectorAll(".case").forEach(function(el){
+    el.setAttribute("aria-pressed","false");
     var hit = hits.indexOf(el.dataset.case) !== -1;
     el.className = "case" + (hits.length === 0 ? "" : (hit ? " hit" : " dim"));
   });
