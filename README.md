@@ -1,5 +1,7 @@
 # ragwatch
 
+Live demo: https://mekala27-45.github.io/ragwatch/
+
 Retrieval augmented generation evaluation dashboard in Python with DuckDB.
 ragwatch ingests labeled evaluation runs, computes exact faithfulness,
 citation, relevance, refusal, latency, and cost metrics, stores run history
