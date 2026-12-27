@@ -127,3 +127,17 @@ footer { margin-block:20px 36px; font-size:14px }
   .caption { font-size:12px }
   .mast { gap:8px }
 }
+
+.sweep { background:#102939; color:#f1f8ff; padding:clamp(16px,3vw,32px); margin:18px 0 }
+.sweep p { color:#bfd2e0; font-size:.92rem }
+#spectrum { display:flex; position:relative; height:14px; margin:24px 0 18px }
+#spectrum::after { content:""; position:absolute; left:var(--cursor); inset-block:-6px; width:2px; background:white; box-shadow:0 0 0 2px #102939; transform:translateX(-50%) }
+.sweep .Regression { --tone:#ff9379 }
+.sweep .Watch { --tone:#ffcf63 }
+.sweep .Improvement { --tone:#44e6ba }
+.sweep .Stable { --tone:#93b7fa }
+#spectrum span { background:var(--tone) }
+#jumps { display:flex; flex-wrap:wrap; gap:8px }
+#jumps button { font:600 14px var(--mono); padding:12px; border:1px solid var(--tone); color:var(--tone); min-height:44px }
+#jumps button:is(:hover,[aria-pressed=true]) { background:var(--tone); color:#102939 }
+#jumps button:focus-visible { outline:2px solid white; outline-offset:3px }
