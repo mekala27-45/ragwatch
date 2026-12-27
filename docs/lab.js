@@ -42,6 +42,40 @@ function clusters(cases) {
   return [...groups].sort((a, b) => b[1].length - a[1].length)
 }
 
+function decisionBands(metrics) {
+  const bands = []
+  for (let point = 1; point <= 50; point++) {
+    const outcomes = Object.values(metrics).map(row => classify(row, point / 100))
+    const verdict = ['Regression', 'Watch', 'Improvement', 'Stable'].find(v => outcomes.includes(v))
+    const last = bands.at(-1)
+    if (last && last.verdict === verdict) last.end = point
+    else bands.push({start: point, end: point, verdict})
+  }
+  return bands
+}
+
+function drawBands() {
+  const bands = decisionBands(pair.metrics)
+  const bar = $('spectrum')
+  const jumps = $('jumps')
+  bar.replaceChildren()
+  jumps.replaceChildren()
+  for (const {start, end, verdict} of bands) {
+    const stripe = make('span', '', verdict)
+    stripe.style.flex = String(end - start + 1)
+    bar.append(stripe)
+    const range = start === end ? start : start + '–' + end
+    const jump = make('button', verdict + ' · ' + range + ' pp', verdict)
+    jump.dataset.start = start
+    jump.dataset.end = end
+    jump.onclick = () => {
+      $('threshold').value = start
+      updateDecision()
+    }
+    jumps.append(jump)
+  }
+}
+
 function make(tag, text, cls) {
   const element = document.createElement(tag)
   element.textContent = text
@@ -74,6 +108,8 @@ function inspect() {
 
 function updateDecision() {
   const value = Number($('threshold').value)
+  $('spectrum').style.setProperty('--cursor', (value * 2 - 1) + '%')
+  for (const b of $('jumps').children) press(b, value >= +b.dataset.start && value <= +b.dataset.end)
   $('limit').textContent = value + ' pp'
   $('threshold').setAttribute('aria-valuetext', value + ' percentage points')
   $('reset').disabled = value === 2
@@ -172,6 +208,7 @@ function selectPair(key) {
   $('caution').textContent = 'Small sample. Intervals use a normal approximation across ' +
     pair.cases.length + ' pairs. Retrieval recall ' + pair.retrieval.map(v => v.toFixed(3)).join(' → ') + '.'
   drawPlot()
+  drawBands()
   updateDecision()
   drawClusters()
 }
